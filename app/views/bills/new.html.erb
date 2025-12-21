@@ -1,0 +1,168 @@
+<h2 align="center">Billing Page</h2>
+<br>
+<%= form_with url: bills_path, method: :post do %>
+  <p>
+    <strong>Customer Email</strong>
+    <%= email_field_tag :customer_email, nil, placeholder: "Email ID", required: true %>
+  </p>
+
+  <br>
+
+  <h4>Bill section</h4>
+
+  <table id="products_table">
+    <tr>
+      <td>
+			  <select name="products[][product_code]" class="product-select" onchange="showProductName(this)" required>
+			    <option value="">Select Product ID</option>
+			    <% @products.each do |p| %>
+			      <option value="<%= p.product_code %>" data-name="<%= p.name %>" data-price="<%= p.price %>" data-tax="<%= p.tax_percentage %>">
+			        <%= p.product_code %>
+			      </option>
+			    <% end %>
+			  </select>
+			  <span class="product-name-box" style="margin-left:10px;margin-right: 10px; font-weight:bold;"></span>
+			</td>
+      <td class="qty-cell">
+		    <input type="number" name="products[][quantity]" min="1" placeholder="Qty" required>
+		    <button type="button" class="delete-btn" onclick="removeRow(this)">✖</button>
+		  </td>
+    </tr>
+  </table>
+
+  <br>
+  <button type="button" onclick="addRow()", class= "common-btn">Add New</button>
+
+  <hr>
+
+  <h4>Denominations</h4>
+
+  <table>
+    <% @denominations.each do |d| %>
+      <tr>
+        <td><%= d.value %></td>
+        <td>
+          <%= number_field_tag "denominations[#{d.value}]", 0, min: 0, required: true %>
+        </td>
+      </tr>
+    <% end %>
+  </table>
+
+  <br>
+
+  <p>
+    <strong>Cash paid by customer</strong><br>
+    <%= number_field_tag :paid_amount, nil, placeholder: "Amount", step: 0.01, required: true %>
+  </p>
+
+  <%= submit_tag "Generate Bill", class: "common-btn"%>
+  <%= button_tag "Cancel", type: "reset", class: "common-btn" %>
+<% end %>
+
+<script>
+	function addRow() {
+    const table = document.getElementById("products_table");
+    const row = table.insertRow();
+
+    row.innerHTML = `
+      <td class="product-cell">
+        <select name="products[][product_code]" class="product-select" onchange="showProductName(this)" required>
+          <option value="">Select Product ID</option>
+          <% @products.each do |p| %>
+            <option value="<%= p.product_code %>" data-name="<%= p.name %>" data-price="<%= p.price %>" data-tax="<%= p.tax_percentage %>">
+              <%= p.product_code %>
+            </option>
+          <% end %>
+        </select>
+
+        <span class="product-name-box" style="margin-left:10px; margin-right:10px; font-weight:bold;"></span>
+      </td>
+
+      <td class="qty-cell">
+        <input type="number"
+               name="products[][quantity]"
+               min="1"
+               placeholder="Qty"
+               required>
+
+        <button type="button" class="delete-btn" onclick="removeRow(this)">✖</button>
+      </td>
+    `;
+  }
+
+	function showProductName(selectElement) {
+	  const selectedOption = selectElement.options[selectElement.selectedIndex];
+	  const productName = selectedOption.getAttribute("data-name");
+	  const nameSpan = selectElement.parentElement.querySelector(".product-name-box");
+	  nameSpan.textContent = productName ? productName : "";
+	}
+
+	function removeRow(button) {
+	  const table = document.getElementById("products_table");
+
+	  if (table.rows.length <= 1) {
+	    alert("At least one product is required");
+	    return;
+	  }
+	  button.closest("tr").remove();
+	}
+
+  document.addEventListener("DOMContentLoaded", function() {
+    const form = document.querySelector("form");
+
+    form.addEventListener("submit", function(event) {
+      let totalWithoutTax = 0;
+      let totalTax = 0;
+
+      const rows = document.querySelectorAll("#products_table tr");
+      rows.forEach(row => {
+        const select = row.querySelector(".product-select");
+        const qtyInput = row.querySelector("input[name='products[][quantity]']");
+
+        if (select && select.value && qtyInput && qtyInput.value) {
+          const price = parseFloat(select.options[select.selectedIndex].dataset.price);
+          const taxPercentage = parseFloat(select.options[select.selectedIndex].dataset.tax);
+          const quantity = parseInt(qtyInput.value);
+
+          const purchasePrice = price * quantity;
+          const taxAmount = (purchasePrice * taxPercentage) / 100;
+
+          totalWithoutTax += purchasePrice;
+          totalTax += taxAmount;
+        }
+      });
+
+      const netTotal = totalWithoutTax + totalTax;
+      const paidAmount = parseFloat(document.querySelector("input[name='paid_amount']").value);
+
+      if (paidAmount < netTotal) {
+        alert(`Paid amount is less than total bill amount (${netTotal.toFixed(2)})`);
+        event.preventDefault(); // stop form submission
+      }
+    });
+  });
+</script>
+
+<style>
+  .common-btn {
+    padding: 8px 16px;
+    margin-right: 10px;
+    border: 1px solid #555;
+    background-color: #f1f1f1;
+    color: #000;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 14px;
+  }
+
+  .common-btn:hover {
+    background-color: #e0e0e0;
+  }
+
+  .product-select {
+    width: 200px;
+    height: 31px;
+    padding: 6px;
+    font-size: 14px;
+  }
+</style>

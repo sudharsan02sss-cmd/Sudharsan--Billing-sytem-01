@@ -1,0 +1,33 @@
+<div>
+  <h2>Invoice</h2>
+</div>
+
+<div>
+  <p><strong>Invoice ID:</strong> <%= @purchase.id %></p>
+  <p><strong>Customer Email:</strong> <%= @purchase.customer_email %></p>
+</div>
+
+<hr>
+
+<div>
+  <h3>Items</h3>
+
+  <% @purchase.purchase_items.each do |item| %>
+    <div>
+      <p><strong>Product:</strong> <%= item.product.name %></p>
+      <p><strong>Quantity:</strong> <%= item.quantity %></p>
+      <p><strong>Total Price:</strong> <%= item.total_price %></p>
+      <hr>
+    </div>
+  <% end %>
+</div>
+
+<div>
+  <p><strong>Total Amount:</strong> <%= @purchase.total_amount %></p>
+  <p><strong>Paid Amount:</strong> <%= @purchase.paid_amount %></p>
+  <p><strong>Balance Amount:</strong> <%= @purchase.balance_amount %></p>
+</div>
+
+<div>
+  <p>Thank you for your purchase!</p>
+</div>

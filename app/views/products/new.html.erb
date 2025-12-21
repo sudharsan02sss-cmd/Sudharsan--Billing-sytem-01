@@ -1,0 +1,33 @@
+<h1>Add New Product</h1>
+
+<%= form_with model: @product, local: true do |form| %>
+  <div>
+    <%= form.label :name %><br>
+    <%= form.text_field :name, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :product_code %><br>
+    <%= form.text_field :product_code, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :stock %><br>
+    <%= form.text_field :stock, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :price %><br>
+    <%= form.text_field :price, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :tax_percentage %><br>
+    <%= form.text_field :tax_percentage, required: true %>
+  </div>
+
+  <div class = "mt-2">
+    <%= form.submit "Save Product" %>
+  </div>
+<% end %>
+

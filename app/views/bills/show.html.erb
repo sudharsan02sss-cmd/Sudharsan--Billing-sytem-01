@@ -1,0 +1,63 @@
+<h2 align="center">Billing Page</h2>
+
+<p>
+  <strong>Customer Email:</strong>
+  <%= @purchase.customer_email %>
+</p>
+
+<br>
+
+<table border="1" width="100%">
+  <tr>
+    <th>Product ID</th>
+    <th>Unit Price</th>
+    <th>Quantity</th>
+    <th>Purchase Price</th>
+    <th>Tax %</th>
+    <th>Tax payable</th>
+    <th>Total price</th>
+  </tr>
+
+  <% total_without_tax = 0 %>
+  <% total_tax = 0 %>
+
+  <% @purchase.purchase_items.each do |item| %>
+    <tr>
+      <td><%= item.product.product_code %></td>
+      <td><%= item.price_per_unit %></td>
+      <td><%= item.quantity %></td>
+      <td><%= item.price_per_unit * item.quantity %></td>
+      <td><%= item.product.tax_percentage %></td>
+      <td><%= item.tax_amount %></td>
+      <td><%= item.total_price %></td>
+    </tr>
+
+    <% total_without_tax += item.price_per_unit * item.quantity %>
+    <% total_tax += item.tax_amount %>
+  <% end %>
+</table>
+
+<br>
+
+<p>
+  <strong>Total price without tax:</strong> <%= total_without_tax %><br>
+  <strong>Total tax payable:</strong> <%= total_tax %><br>
+  <strong>Net price of the purchased item:</strong> <%= @purchase.total_amount %><br>
+  <strong>Rounded down value:</strong> <%= @purchase.total_amount.floor %><br>
+  <strong>Balance payable to the customer:</strong> <%= @purchase.balance_amount %>
+</p>
+
+<hr>
+
+<h4>Balance Denomination:</h4>
+
+<table>
+  <% @change.each do |value, count| %>
+    <tr>
+      <td><%= value %></td>
+      <td>:</td>
+      <td><%= count %></td>
+    </tr>
+  <% end %>
+</table>
+

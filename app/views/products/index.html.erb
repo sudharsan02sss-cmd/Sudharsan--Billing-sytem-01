@@ -1,0 +1,28 @@
+<h1>All Products</h1>
+
+<%= button_to "Add New Product", new_product_path, method: :get %>
+
+<table border="1" cellspacing="0" cellpadding="5" class="mt-2">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Name</th>
+      <th>Description</th>
+      <th>Stock</th>
+      <th>Price</th>
+      <th>Tax</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @products.each do |product| %>
+      <tr>
+        <td><%= product.id %></td>
+        <td><%= product.name %></td>
+        <td><%= product.product_code %></td>
+        <td><%= product.stock %></td>
+        <td><%= product.price %></td>
+        <td><%= product.tax_percentage %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
